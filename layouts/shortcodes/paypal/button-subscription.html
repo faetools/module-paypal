@@ -19,7 +19,9 @@
 
 {{ if not ($.Page.Scratch.Get $flag) }}
 	<script
-		src="{{ print $js.RelPermalink "?client-id=sb&vault=true&intent=subscription" }}"
+		{{/*  try with real source  */}}
+		src="https://www.paypal.com/sdk/js?client-id=sb&vault=true&intent=subscription"
+		{{/*  src="{{ print $js.RelPermalink "?client-id=sb&vault=true&intent=subscription" }}"  */}}
 		data-sdk-integration-source="button-factory"
 	></script>
 	{{ $.Page.Scratch.Set $flag true }}
