@@ -1,0 +1,4 @@
+title: Example PayPal Site
+module:
+  imports:
+    - path: github.com/faetools/module-paypal
