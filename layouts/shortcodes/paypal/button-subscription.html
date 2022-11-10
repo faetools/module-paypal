@@ -1,21 +1,56 @@
-<div id="paypal-button-container-P-1LP21261YU343780RMNUBATY"></div>
-<script src="https://www.paypal.com/sdk/js?client-id=sb&vault=true&intent=subscription" data-sdk-integration-source="button-factory"></script>
+{{ $id := .Get 0 | default (.Get "id") }}
+{{ $clientID := .Site.Params.PayPal.ClientID | default "sb" }}
+
+{{ if eq $clientID "sb" }}
+	{{ warnf "PayPal client ID not defined, running in sandbox mode" }}
+{{ end }}
+
+{{ if not $id }}{{ errorf "paypal/button-subscription id not defined on %s" .Page.Path }}{{ end }}
+
+{{ $flag := "paypal-script-injected" }}
+
+{{/* Download PayPal SDK to check if the client ID is valid. */}}
+{{ $url := printf "https://www.paypal.com/sdk/js?client-id=%s&vault=true&intent=subscription" $clientID }}
+{{ $js := resources.GetRemote $url }}
+
+{{ with $js.Err }}
+	{{ errorf "Couldn't fetch PayPal SDK from %s, got %s with body:\n%s" $url .Data.Status .Data.Body }}
+{{ end }}
+
+{{/* Strip the comment and minify. */}}
+{{/*
+{{ $js = $js.Content
+	| replaceRE `^\/\*[^\/]+\*\/` ""
+	| resources.FromString "paypal-sdk.js"
+	| resources.Minify
+}}
+
+{{ $url = printf "%s?client-id=%s&vault=true&intent=subscription" $js.RelPermalink $clientID }}  */}}
+
+<div id="paypal-button-container-{{ $id }}"></div>
+
+{{ if not ($.Page.Scratch.Get $flag) }}
+	<script
+		src="{{ $url }}"
+		data-sdk-integration-source="button-factory"
+	></script>
+
+	{{ $.Page.Scratch.Set $flag true }}
+{{ end }}
+
 <script>
   paypal.Buttons({
       style: {
-          shape: 'rect',
-          color: 'blue',
-          layout: 'horizontal',
-          label: 'paypal'
+          shape: '{{ .Get "shape" | default "rect" }}',
+          color: '{{ .Get "color" | default "blue" }}',
+          layout: '{{ .Get "layout" | default "horizontal" }}',
+          label: '{{ .Get "label" | default "paypal" }}'
       },
       createSubscription: function(data, actions) {
         return actions.subscription.create({
           /* Creates the subscription */
-          plan_id: 'P-1LP21261YU343780RMNUBATY'
+          plan_id: '{{ $id }}'
         });
       },
-      onApprove: function(data, actions) {
-        alert(data.subscriptionID); // You can add optional success message for the subscriber here
-      }
-  }).render('#paypal-button-container-P-1LP21261YU343780RMNUBATY'); // Renders the PayPal button
+  }).render('#paypal-button-container-{{ $id }}'); // Renders the PayPal button
 </script>
