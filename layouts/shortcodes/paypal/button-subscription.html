@@ -17,15 +17,14 @@
 	{{ errorf "Couldn't fetch PayPal SDK from %s, got %s with body:\n%s" $url .Data.Status .Data.Body }}
 {{ end }}
 
-{{/* Strip the comment and minify. */}}
-{{/*
+{{/*  Strip the comment and minify. */}}
 {{ $js = $js.Content
 	| replaceRE `^\/\*[^\/]+\*\/` ""
 	| resources.FromString "paypal-sdk.js"
 	| resources.Minify
 }}
 
-{{ $url = printf "%s?client-id=%s&vault=true&intent=subscription" $js.RelPermalink $clientID }}  */}}
+{{ $url = printf "%s?client-id=%s&vault=true&intent=subscription" $js.RelPermalink $clientID }}
 
 <div id="paypal-button-container-{{ $id }}"></div>
 
