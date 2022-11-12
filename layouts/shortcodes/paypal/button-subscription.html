@@ -5,32 +5,26 @@
 	{{ warnf "PayPal client ID not defined, running in sandbox mode" }}
 {{ end }}
 
-{{ if not $id }}{{ errorf "paypal/button-subscription id not defined on %s" .Page.Path }}{{ end }}
-
-{{ $flag := "paypal-script-injected" }}
-
-{{/* Download PayPal SDK to check if the client ID is valid. */}}
-{{ $url := printf "https://www.paypal.com/sdk/js?client-id=%s&vault=true&intent=subscription" $clientID }}
-{{ $js := resources.GetRemote $url }}
-
-{{ with $js.Err }}
-	{{ errorf "Couldn't fetch PayPal SDK from %s, got %s with body:\n%s" $url .Data.Status .Data.Body }}
+{{ if not $id }}
+	{{ errorf "paypal/button-subscription id not defined on %s" .Page.Path }}
 {{ end }}
 
-{{/*  Strip the comment and minify. */}}
-{{ $js = $js.Content
-	| replaceRE `^\/\*[^\/]+\*\/` ""
-	| resources.FromString "paypal-sdk.js"
-	| resources.Minify
-}}
-
-{{ $url = printf "%s?client-id=%s&vault=true&intent=subscription" $js.RelPermalink $clientID }}
+{{ $sdkSrc := printf "https://www.paypal.com/sdk/js?client-id=%s&vault=true&intent=subscription" $clientID }}
 
 <div id="paypal-button-container-{{ $id }}"></div>
 
+{{ $flag := "paypal-subscription-script-injected" }}
 {{ if not ($.Page.Scratch.Get $flag) }}
+	{{/*
+		Download PayPal SDK to check if the client ID is valid.
+		NOTE: We ran into problems using a local copy of the the SDK.
+	*/}}
+	{{ with (resources.GetRemote $sdkSrc).Err }}
+		{{ errorf "Couldn't fetch PayPal SDK from %s, got %s with body:\n%s" $sdkSrc .Data.Status .Data.Body }}
+	{{ end }}
+
 	<script
-		src="{{ $url }}"
+		src="{{ $sdkSrc }}"
 		data-sdk-integration-source="button-factory"
 	></script>
 
