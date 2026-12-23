@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+	<title>The Home Page | Example PayPal Site</title>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<header>
+			<a href="https://example.org/" class="title">Example PayPal Site</a>
+	</header>
+	<article>
+		<header><h1>The home page</h1></header>
+		<p>We are demonstrating PayPal shortcodes.</p>
+<p>Subscribe monthly:</p>
+<div id="paypal-button-container-P-1LP21261YU343780RMNUBATY"></div>
+	<script
+		src="https://www.paypal.com/sdk/js?client-id=AWLhOcZDVUr7Hynr1vAM2TJxmncuVkEQIvGa0gDkHYsZ7mM5AbOxXqr0tAMYjTsiJydm_TaCZAzx3qQi&amp;vault=true&amp;intent=subscription"
+		data-sdk-integration-source="button-factory"
+	></script>
+<script>
+  paypal.Buttons({
+      style: {
+          shape: 'pill',
+          color: 'white',
+          layout: 'vertical',
+          label: 'subscribe'
+      },
+      createSubscription: function(data, actions) {
+        return actions.subscription.create({
+          plan_id: 'P-1LP21261YU343780RMNUBATY'
+        });
+      },
+  }).render('#paypal-button-container-P-1LP21261YU343780RMNUBATY');
+</script>
+<p>Subscribe yearly:</p>
+<div id="paypal-button-container-P-0SC012758H4346645MNUBB7A"></div>
+<script>
+  paypal.Buttons({
+      style: {
+          shape: 'pill',
+          color: 'white',
+          layout: 'vertical',
+          label: 'subscribe'
+      },
+      createSubscription: function(data, actions) {
+        return actions.subscription.create({
+          plan_id: 'P-0SC012758H4346645MNUBB7A'
+        });
+      },
+  }).render('#paypal-button-container-P-0SC012758H4346645MNUBB7A');
+</script>
+	</article>
+</html>
