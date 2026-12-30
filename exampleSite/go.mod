@@ -1,6 +1,6 @@
 module github.com/faetools/module-paypal/exampleSite
 
-go 1.21.3
+go 1.23.2
 
 replace github.com/faetools/module-paypal => ../
 
